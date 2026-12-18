@@ -12,24 +12,14 @@
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 
-      version = "0.0.0-dev-288";
-      release = {
-        x86_64-linux = {
-          url = "https://anoma.ly/release/darkline/files/46e2f37d852fbed21ed47d5fbf5a1e720daab856f298b3b7a0ea9acd26578ab4/darkline-${version}-linux-x64.deb";
-          hash = "sha256-RuLzfYUvvtIe1H1fv1oecg2quFbymLO3oOqazSZXirQ=";
-        };
-        aarch64-linux = {
-          url = "https://anoma.ly/release/darkline/files/328d53df4fc68ecf78dd329f1c42892ed478245fd10c55bf0b2607fdd44cdefc/darkline-${version}-linux-arm64.deb";
-          hash = "sha256-Mo1T30/Gjs943TKfHEKJLtR4JF/RDFW/CyYH/dRM3vw=";
-        };
-      };
+      release = import ./sources.nix;
 
       mkDarkline =
         pkgs:
         pkgs.stdenv.mkDerivation {
           pname = "darkline";
-          inherit version;
-          src = pkgs.fetchurl release.${pkgs.stdenv.hostPlatform.system};
+          version = release.version;
+          src = pkgs.fetchurl release.sources.${pkgs.stdenv.hostPlatform.system};
 
           nativeBuildInputs = [ pkgs.autoPatchelfHook ];
 
